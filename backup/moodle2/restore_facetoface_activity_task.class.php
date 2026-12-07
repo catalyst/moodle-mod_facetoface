@@ -93,4 +93,78 @@ class restore_facetoface_activity_task extends restore_activity_task {
         $rules[] = new restore_log_rule('facetoface', 'view all', 'index.php?id={course}', null);
         return $rules;
     }
+
+    /**
+     * Repair session references and descriptions in restored course calendar events.
+     */
+    protected function after_restore() {
+        global $CFG, $DB;
+
+        if (!$this->get_setting_value('calendarevents')) {
+            return;
+        }
+
+        require_once($CFG->dirroot . '/mod/facetoface/lib.php');
+
+        $facetofaceid = $this->get_activityid();
+        $facetoface = $DB->get_record('facetoface', ['id' => $facetofaceid], '*', MUST_EXIST);
+
+        // Restrict session mappings to this restore operation and restored activity.
+        $sql = "SELECT m.itemid AS oldid, m.newitemid AS newid
+                  FROM {backup_ids_temp} m
+                  JOIN {facetoface_sessions} s ON s.id = m.newitemid
+                 WHERE m.backupid = :backupid
+                   AND m.itemname = :itemname
+                   AND s.facetoface = :facetofaceid";
+        $mappings = $DB->get_records_sql($sql, [
+            'backupid' => $this->get_restoreid(),
+            'itemname' => 'facetoface_session',
+            'facetofaceid' => $facetofaceid,
+        ]);
+        if (!$mappings) {
+            return;
+        }
+
+        $events = $DB->get_records('event', [
+            'instance' => $facetofaceid,
+            'modulename' => 'facetoface',
+            'courseid' => $facetoface->course,
+            'eventtype' => 'facetofacesession',
+        ], '', 'id, uuid, description');
+        if (!$events) {
+            return;
+        }
+
+        $sessions = facetoface_get_sessions($facetofaceid);
+        $descriptions = [];
+
+        foreach ($events as $event) {
+            // Core remaps event.instance but retains the original session ID in uuid.
+            $oldid = (string) $event->uuid;
+            if (!isset($mappings[$oldid])) {
+                continue;
+            }
+            $newid = (string) $mappings[$oldid]->newid;
+            if (!isset($sessions[$newid])) {
+                continue;
+            }
+
+            if (!isset($descriptions[$newid])) {
+                $descriptions[$newid] = facetoface_get_calendar_event_description(
+                    $sessions[$newid], $facetoface, 'course'
+                );
+            }
+            $description = $descriptions[$newid];
+            if ($oldid === $newid && (string) $event->description === $description) {
+                continue;
+            }
+
+            // Preserve event IDs, timing and all other restored metadata.
+            $DB->update_record('event', (object) [
+                'id' => $event->id,
+                'uuid' => $newid,
+                'description' => $description,
+            ]);
+        }
+    }
 }
