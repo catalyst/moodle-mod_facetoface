@@ -3815,16 +3815,51 @@ function facetoface_user_complete($course, $user, $mod, $facetoface) {
 }
 
 /**
- * Add a link to the session to the courses calendar.
+ * Build the HTML description of a Face-to-face session calendar event.
+ *
+ * Shared by normal event creation and restoration.
+ *
+ * @param stdClass $session Session including sessiondates.
+ * @param stdClass $facetoface Face-to-face activity record.
+ * @param string $calendartype 'course', 'site' or 'user'.
+ * @param string $eventtype 'session' or 'booking' (for user events).
+ * @return string HTML description.
+ */
+function facetoface_get_calendar_event_description($session, $facetoface, $calendartype, $eventtype = 'session') {
+    global $CFG;
+
+    $description = '';
+    if (!empty($facetoface->description)) {
+        $description .= html_writer::tag('p', clean_param($facetoface->description, PARAM_CLEANHTML));
+    }
+    $description .= facetoface_print_session($session, false, true, true);
+
+    if ($calendartype == 'site' || $calendartype == 'course') {
+        $linkurl = new moodle_url('/mod/facetoface/signup.php', ['s' => $session->id]);
+        $linktext = get_string('signupforthissession', 'facetoface');
+        $description .= html_writer::link($linkurl, $linktext);
+    } else if ($calendartype == 'user') {
+        $urlvar = ($eventtype == 'session') ? 'attendees' : 'signup';
+        $linkurl = $CFG->wwwroot . "/mod/facetoface/" . $urlvar . ".php?s=$session->id";
+        $description .= get_string("calendareventdescription{$eventtype}", 'facetoface', $linkurl);
+    } else {
+        throw new coding_exception('Invalid Face-to-face calendar type');
+    }
+
+    return $description;
+}
+
+/**
+ * Add a Face-to-face session to a calendar.
  *
  * @param class   $session          Record from the facetoface_sessions table
- * @param class   $eventname        Name to display for this event
+ * @param class   $facetoface       Face-to-face activity record
  * @param string  $calendartype     Which calendar to add the event to (user, course, site)
  * @param int     $userid           Optional param for user calendars
  * @param string  $eventtype        Optional param for user calendar (booking/session)
  */
 function facetoface_add_session_to_calendar($session, $facetoface, $calendartype = 'none', $userid = 0, $eventtype = 'session') {
-    global $CFG, $DB;
+    global $DB;
 
     if (empty($session->datetimeknown)) {
         return true; // Date unkown, can't add to calendar.
@@ -3834,31 +3869,20 @@ function facetoface_add_session_to_calendar($session, $facetoface, $calendartype
         return true; // Facetoface calendar settings prevent calendar.
     }
 
-    $description = '';
-    if (!empty($facetoface->description)) {
-        $description .= html_writer::tag('p', clean_param($facetoface->description, PARAM_CLEANHTML));
-    }
-    $description .= facetoface_print_session($session, false, true, true);
-    $linkurl = new moodle_url('/mod/facetoface/signup.php', ['s' => $session->id]);
-    $linktext = get_string('signupforthissession', 'facetoface');
-
     if ($calendartype == 'site' && $facetoface->showoncalendar == F2F_CAL_SITE) {
         $courseid = SITEID;
         $modulename = '0';
-        $description .= html_writer::link($linkurl, $linktext);
     } else if ($calendartype == 'course' && $facetoface->showoncalendar == F2F_CAL_COURSE) {
         $courseid = $facetoface->course;
         $modulename = 'facetoface';
-        $description .= html_writer::link($linkurl, $linktext);
     } else if ($calendartype == 'user' && $facetoface->usercalentry) {
         $courseid = 0;
         $modulename = '0';
-        $urlvar = ($eventtype == 'session') ? 'attendees' : 'signup';
-        $linkurl = $CFG->wwwroot . "/mod/facetoface/" . $urlvar . ".php?s=$session->id";
-        $description .= get_string("calendareventdescription{$eventtype}", 'facetoface', $linkurl);
     } else {
         return true;
     }
+
+    $description = facetoface_get_calendar_event_description($session, $facetoface, $calendartype, $eventtype);
 
     $shortname = $facetoface->shortname;
     if (empty($shortname)) {
