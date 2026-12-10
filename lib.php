@@ -180,7 +180,11 @@ function format_cost($amount, $htmloutput = true) {
  * Returns the effective cost of a session depending on the presence
  * or absence of a discount code.
  *
- * @param class $sessiondata contains the discountcost and normalcost
+ * @param int $userid The user ID.
+ * @param int $sessionid The session ID.
+ * @param stdClass $sessiondata contains the discountcost and normalcost
+ * @param bool $htmloutput Whether to format the cost as HTML.
+ * @return string The formatted cost.
  */
 function facetoface_cost($userid, $sessionid, $sessiondata, $htmloutput = true) {
     global $CFG, $DB;
@@ -254,6 +258,9 @@ function facetoface_format_duration($duration) {
 
 /**
  * Converts minutes to hours
+ *
+ * @param int|string $minutes The number of minutes.
+ * @return int|string Hours and minutes as "h:m", or the original value.
  */
 function facetoface_minutes_to_hours($minutes) {
     if (!intval($minutes)) {
@@ -271,6 +278,9 @@ function facetoface_minutes_to_hours($minutes) {
 
 /**
  * Converts hours to minutes
+ *
+ * @param string|float $hours Hours as "h:m" or a decimal number.
+ * @return float The number of minutes.
  */
 function facetoface_hours_to_minutes($hours) {
     $components = explode(':', $hours);
@@ -287,6 +297,8 @@ function facetoface_hours_to_minutes($hours) {
 
 /**
  * Turn undefined manager messages into empty strings and deal with checkboxes
+ *
+ * @param stdClass $facetoface The facetoface settings, modified in place.
  */
 function facetoface_fix_settings($facetoface) {
 
@@ -320,6 +332,9 @@ function facetoface_fix_settings($facetoface) {
  * Given an object containing all the necessary data, (defined by the
  * form in mod.html) this function will create a new instance and
  * return the id number of the new instance.
+ *
+ * @param stdClass $facetoface The facetoface data.
+ * @return int The id of the new instance.
  */
 function facetoface_add_instance($facetoface) {
     global $DB;
@@ -344,6 +359,10 @@ function facetoface_add_instance($facetoface) {
  * Given an object containing all the necessary data, (defined by the
  * form in mod.html) this function will update an existing instance
  * with new data.
+ *
+ * @param stdClass $facetoface The facetoface data.
+ * @param bool $instanceflag Whether to take the id from the instance property.
+ * @return bool True on success.
  */
 function facetoface_update_instance($facetoface, $instanceflag = true) {
     global $DB;
@@ -370,6 +389,9 @@ function facetoface_update_instance($facetoface, $instanceflag = true) {
 /**
  * Given an ID of an instance of this module, this function will
  * permanently delete the instance and any data that depends on it.
+ *
+ * @param int $id The instance id.
+ * @return bool True on success.
  */
 function facetoface_delete_instance($id) {
     global $CFG, $DB;
@@ -427,6 +449,9 @@ function facetoface_delete_instance($id) {
 
 /**
  * Prepare the user data to go into the database.
+ *
+ * @param stdClass $session The session data.
+ * @return stdClass The cleaned session data.
  */
 function facetoface_cleanup_session_data($session) {
 
@@ -460,6 +485,10 @@ function facetoface_cleanup_session_data($session) {
 
 /**
  * Create a new entry in the facetoface_sessions table
+ *
+ * @param stdClass $session The session data.
+ * @param array $sessiondates The session date records.
+ * @return int The id of the new session.
  */
 function facetoface_add_session($session, $sessiondates) {
     global $USER, $DB;
@@ -495,6 +524,10 @@ function facetoface_add_session($session, $sessiondates) {
 
 /**
  * Modify an entry in the facetoface_sessions table
+ *
+ * @param stdClass $session The session data.
+ * @param array $sessiondates The session date records.
+ * @return bool True on success.
  */
 function facetoface_update_session($session, $sessiondates) {
     global $DB;
@@ -574,6 +607,9 @@ function facetoface_update_calendar_entries($session, $facetoface = null) {
 
 /**
  * Update attendee list status' on booking size change
+ *
+ * @param stdClass $session The session data.
+ * @return bool True on success.
  */
 function facetoface_update_attendees($session) {
     global $USER, $DB;
@@ -1060,6 +1096,9 @@ function facetoface_is_session_in_progress($session, $timenow) {
 
 /**
  * Get all of the dates for a given session
+ *
+ * @param int $sessionid The session ID.
+ * @return array The session date records.
  */
 function facetoface_get_session_dates($sessionid) {
     global $DB;
@@ -1246,7 +1285,7 @@ function facetoface_get_grade($userid, $courseid, $facetofaceid) {
  * Get list of users attending a given session
  *
  * @access public
- * @param integer Session ID
+ * @param int $sessionid Session ID
  * @return array
  */
 function facetoface_get_attendees($sessionid) {
@@ -1310,8 +1349,8 @@ function facetoface_get_attendees($sessionid) {
  * Get a single attendee of a session
  *
  * @access public
- * @param integer Session ID
- * @param integer User ID
+ * @param int $sessionid Session ID
+ * @param int $userid User ID
  * @return false|object
  */
 function facetoface_get_attendee($sessionid, $userid) {
@@ -1392,6 +1431,11 @@ function facetoface_get_userfields() {
 /**
  * Download the list of users attending at least one of the sessions
  * for a given facetoface activity
+ *
+ * @param string $facetofacename The activity name.
+ * @param int $facetofaceid The facetoface ID.
+ * @param string $location The location to filter by.
+ * @param string $format The download format ('ods' or 'xls').
  */
 function facetoface_download_attendance($facetofacename, $facetofaceid, $location, $format) {
     global $CFG;
@@ -1426,6 +1470,11 @@ function facetoface_download_attendance($facetofacename, $facetofaceid, $locatio
 /**
  * Download the list of users attending at least one of the sessions
  * for a given facetoface activity
+ *
+ * @param string $facetofacename The activity name.
+ * @param stdClass $session The session data.
+ * @param array $attendees The attendee records.
+ * @param string $format The download format ('ods' or 'xls').
  */
 function facetoface_download_attendees($facetofacename, $session, $attendees, $format) {
     global $CFG, $DB;
@@ -1887,6 +1936,11 @@ function facetoface_write_activity_attendance(
  * @param object $worksheet  The worksheet to modify (passed by reference)
  * @param int $i The current row being used.
  * @param object $session
+ * @param array $customsessionfields Custom session fields to output.
+ * @param string $status Signup status string.
+ * @param mixed $dateformat Date format object for the worksheet.
+ * @param int $starttime Session start time.
+ * @param int $finishtime Session finish time.
  * @return int The next Column in the sheet.
  */
 function facetoface_write_activity_attendance_helper(
@@ -1943,6 +1997,7 @@ function facetoface_write_activity_attendance_helper(
  *
  * This is about 15 times faster than the custom field API.
  *
+ * @param int $userid The user ID.
  * @param array $fieldstoinclude Limit the fields returned/cached to these ones (optional)
  */
 function facetoface_get_user_customfields($userid, $fieldstoinclude = false) {
@@ -2030,12 +2085,10 @@ function facetoface_get_unmailed_reminders() {
  * @param stdClass $facetoface record from the facetoface table
  * @param stdClass $course record from the course table
  * @param string $discountcode code entered by the user
- * @param integer $notificationtype type of notifications to send to user
- * @see {{MDL_F2F_INVITE}}
+ * @param integer $notificationtype type of notifications to send to user, see {@see MDL_F2F_INVITE}
  * @param integer $statuscode Status code to set
  * @param integer $userid user to signup
  * @param bool $notifyuser whether or not to send an email confirmation
- * @param bool $displayerrors whether or not to return an error page on errors
  */
 function facetoface_user_signup(
     $session,
@@ -2251,7 +2304,6 @@ function facetoface_send_request_notice($facetoface, $session, $userid) {
  * @param integer $createdby User ID of the user causing the status update
  * @param string $note Cancellation reason or other notes
  * @param int $grade Grade
- * @param bool $usetransaction Set to true if database transactions are to be used
  *
  * @return integer ID of newly created signup status, or false
  */
@@ -2580,7 +2632,7 @@ function facetoface_send_notice(
  * @param class $facetoface record from the facetoface table
  * @param class $session record from the facetoface_sessions table
  * @param integer $userid ID of the recipient of the email
- * @param integer $notificationtype Type of notifications to be sent @see {{MDL_F2F_INVITE}}
+ * @param integer $notificationtype Type of notifications to be sent, see {@see MDL_F2F_INVITE}
  * @param boolean $iswaitlisted If the user has been waitlisted
  * @return string Error message (or empty string if successful)
  */
@@ -2655,8 +2707,8 @@ function facetoface_send_cancellation_notice($facetoface, $session, $userid) {
  * Returns true if the user has registered for a session in the given
  * facetoface activity
  *
- * @global class $USER used to get the current userid
- * @return integer The session id that we signed up for, false otherwise
+ * @param int $facetofaceid The facetoface ID.
+ * @global class $USER used to get the current userid that we signed up for, false otherwise
  */
 function facetoface_check_signup($facetofaceid) {
     global $USER;
@@ -2910,8 +2962,8 @@ function facetoface_approve_requests($data) {
 /**
  * Set the grading for an individual submission, to either 0 or 100 to indicate attendance
  *
- * @param $submissionid The id of the submission in the database
- * @param $grading Grade to set
+ * @param int $submissionid The id of the submission in the database
+ * @param int $grading Grade to set
  */
 function facetoface_take_individual_attendance($submissionid, $grading) {
     global $USER, $CFG, $DB;
@@ -3008,7 +3060,7 @@ function facetoface_format_session_times($start, $end, $tz) {
  * Used by course/lib.php to display a few sessions besides the
  * facetoface activity on the course page
  *
- * @param object $cm the cm_info object for the F2F instance
+ * @param cm_info $coursemodule the cm_info object for the F2F instance
  * @global class $USER used to get the current userid
  * @global class $CFG used to get the path to the module
  */
@@ -3358,9 +3410,10 @@ function facetoface_get_visiblefield_data($session) {
 /**
  * Returns the ICAL data for a facetoface meeting.
  *
- * @param integer $method The method, @see {{MDL_F2F_INVITE}}
+ * @param integer $method The method, see {@see MDL_F2F_INVITE}
  * @param object $facetoface A face-to-face object containing activity details
  * @param object $session A session object containing session details
+ * @param object $user The user the attachment is for
  * @return string Filename of the attachment in the temp directory
  */
 function facetoface_get_ical_attachment($method, $facetoface, $session, $user) {
@@ -3518,6 +3571,10 @@ function facetoface_ical_generate_timestamp($timestamp) {
  * Escapes data of the text datatype in ICAL documents.
  *
  * See RFC2445 or http://www.kanzaki.com/docs/ical/text.html or a more readable definition
+ *
+ * @param string $text The text to escape.
+ * @param bool $converthtml Whether to convert HTML to plain text first.
+ * @return string The escaped text.
  */
 function facetoface_ical_escape($text, $converthtml = false) {
     if (empty($text)) {
@@ -3595,8 +3652,8 @@ function facetoface_update_grades($facetoface = null, $userid = 0) {
 /**
  * Create grade item for given Face-to-face session
  *
- * @param int facetoface  Face-to-face activity (not the session) to grade
- * @param mixed grades    grades objects or 'reset' (means reset grades in gradebook)
+ * @param stdClass $facetoface Face-to-face activity (not the session) to grade
+ * @param mixed $grades grades objects or 'reset' (means reset grades in gradebook)
  * @return int 0 if ok, error code otherwise
  */
 function facetoface_grade_item_update($facetoface, $grades = null) {
@@ -3765,6 +3822,8 @@ function facetoface_get_view_actions() {
 
 /**
  * A list of actions in the logs that indicate post activity for participants
+ *
+ * @return array
  */
 function facetoface_get_post_actions() {
     return ['cancel booking', 'signup'];
@@ -3777,6 +3836,12 @@ function facetoface_get_post_actions() {
  *
  * $return->time = the time they did it
  * $return->info = a short text description
+ *
+ * @param stdClass $course The course record.
+ * @param stdClass $user The user record.
+ * @param cm_info|stdClass $mod The course module.
+ * @param stdClass $facetoface The facetoface record.
+ * @return stdClass The outline object.
  */
 function facetoface_user_outline($course, $user, $mod, $facetoface) {
 
@@ -3800,6 +3865,12 @@ function facetoface_user_outline($course, $user, $mod, $facetoface) {
  * Print a detailed representation of what a user has done with a
  * given particular instance of this module (for user activity
  * reports).
+ *
+ * @param stdClass $course The course record.
+ * @param stdClass $user The user record.
+ * @param cm_info|stdClass $mod The course module.
+ * @param stdClass $facetoface The facetoface record.
+ * @return bool True on success.
  */
 function facetoface_user_complete($course, $user, $mod, $facetoface) {
     $grade = facetoface_get_grade($user->id, $course->id, $facetoface->id);
@@ -3831,7 +3902,7 @@ function facetoface_user_complete($course, $user, $mod, $facetoface) {
  * Add a link to the session to the courses calendar.
  *
  * @param class   $session          Record from the facetoface_sessions table
- * @param class   $eventname        Name to display for this event
+ * @param class   $facetoface       Record from the facetoface table
  * @param string  $calendartype     Which calendar to add the event to (user, course, site)
  * @param int     $userid           Optional param for user calendars
  * @param string  $eventtype        Optional param for user calendar (booking/session)
@@ -3924,10 +3995,12 @@ function facetoface_remove_session_from_calendar($session, $courseid = 0, $useri
     global $DB;
 
     $modulename = '0';         // User events and Site events.
-    if ($courseid > SITEID) {  // Course event.
+    // Course event.
+    if ($courseid > SITEID) {
         $modulename = 'facetoface';
     }
-    if (empty($userid)) { // Match any UserID.
+    // Match any UserID.
+    if (empty($userid)) {
         $params = [$modulename, $session->facetoface, $courseid, $session->id];
         return $DB->delete_records_select('event', "modulename = ? AND
                                                     instance = ? AND
@@ -4495,6 +4568,10 @@ function facetoface_list_of_sitenotices() {
 /**
  * Add formslib fields for all custom fields defined site-wide.
  * (used by the session add/edit page and the site notices)
+ *
+ * @param MoodleQuickForm $mform The form to add the fields to.
+ * @param array $customfields The custom field records.
+ * @param bool $alloptional Whether to make all fields optional.
  */
 function facetoface_add_customfields_to_form(&$mform, $customfields, $alloptional = false) {
     foreach ($customfields as $field) {

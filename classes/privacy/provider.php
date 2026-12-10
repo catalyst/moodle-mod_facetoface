@@ -40,18 +40,18 @@ use core_privacy\local\request\writer;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class provider implements
-    // This plugin deals with user lists.
-    \core_privacy\local\request\core_userlist_provider,
-
     // This plugin stores personal data.
     \core_privacy\local\metadata\provider,
+
+    // This plugin deals with user lists.
+    \core_privacy\local\request\core_userlist_provider,
 
     // This plugin is a core_user_data_provider.
     \core_privacy\local\request\plugin\provider {
     /**
      * Return the fields which contain personal data.
      *
-     * @param collection $items a reference to the collection to use to store the metadata.
+     * @param collection $collection a reference to the collection to use to store the metadata.
      * @return collection the updated collection of metadata items.
      */
     public static function get_metadata(collection $collection): collection {
@@ -168,7 +168,8 @@ class provider implements
         $sessions = $DB->get_recordset_sql($sql, $params);
         foreach ($sessions as $session) {
             if (empty($signups[$session->contextid][$session->id])) {
-                if ($session->mailedreminder > 100) { // Mailed reminder uses magic numbers or timestamp.
+                // Mailed reminder uses magic numbers or timestamp.
+                if ($session->mailedreminder > 100) {
                     $session->mailedreminder = transform::datetime($session->mailedreminder);
                 }
                 $signups[$session->contextid][$session->id] = (object) [

@@ -41,7 +41,8 @@ if (!$f && !$s) {
     throw new moodle_exception('error:mustspecifysessionfacetoface', 'facetoface');
 }
 
-if ($f > 0) { // Facetoface ID data.
+// Facetoface ID data.
+if ($f > 0) {
     if (!$facetoface = $DB->get_record('facetoface', ['id' => $f])) {
         throw new moodle_exception('error:incorrectfacetofaceid', 'facetoface');
     }
@@ -51,7 +52,8 @@ if ($f > 0) { // Facetoface ID data.
     if (!$cm = get_coursemodule_from_instance("facetoface", $facetoface->id, $course->id)) {
         throw new moodle_exception('error:incorrectcoursemoduleid', 'facetoface');
     }
-} else if ($s > 0) { // Facetoface session ID data.
+} else if ($s > 0) {
+    // Facetoface session ID data.
     if (!$session = facetoface_get_session($s)) {
         throw new moodle_exception('error:incorrectcoursemodulesession', 'facetoface');
     }
@@ -84,7 +86,8 @@ if ($mform->is_cancelled()) {
     redirect($returnurl);
 }
 
-if ($fromform = $mform->get_data()) { // Form submitted.
+// Form submitted.
+if ($fromform = $mform->get_data()) {
     if (empty($fromform->submitbutton)) {
         throw new moodle_exception('error:unknownbuttonclicked', 'facetoface', $returnurl);
     }

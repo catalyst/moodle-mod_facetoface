@@ -41,6 +41,7 @@ class activity extends \core_search\base_activity {
      * Returns the document associated with this activity.
      *
      * @param stdClass $record Post info.
+     * @param array $options Document options.
      * @return \core_search\document
      */
     public function get_document($record, $options = []) {

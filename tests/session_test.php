@@ -94,6 +94,8 @@ final class session_test extends \advanced_testcase {
      * Test getting session date with a short date format.
      *
      * @dataProvider readable_session_date_short_provider
+     * @param int $timefinishoffset Offset of the finish time from the start time.
+     * @param string $expectedstring Expected date string.
      */
     public function test_get_readable_session_date_with_short_format(int $timefinishoffset, string $expectedstring): void {
         $date = (object) [
@@ -418,6 +420,10 @@ It has plain text stuff in it<br />";
      * Test the cancellation allowed check.
      *
      * @dataProvider cancellation_allowed_provider
+     * @param bool $configenabled Whether the restriction config is enabled.
+     * @param int $restriction Restriction period in seconds.
+     * @param array $sessiondates Session dates.
+     * @param bool $expected Expected result.
      */
     public function test_cancellation_allowed(
         bool $configenabled,
@@ -506,6 +512,9 @@ It has plain text stuff in it<br />";
      * Test field visibility for different user roles and visibility settings.
      *
      * @dataProvider field_visibility_provider
+     * @param int $visibility Field visibility setting.
+     * @param bool $isteacher Whether the user is a teacher.
+     * @param bool $expected Expected result.
      */
     public function test_field_visibility_helper(
         int $visibility,
@@ -547,6 +556,9 @@ It has plain text stuff in it<br />";
      * Test field visibility for different user roles and visibility settings.
      *
      * @dataProvider field_visibility_provider
+     * @param int $visibility Field visibility setting.
+     * @param bool $isteacher Whether the user is a teacher.
+     * @param bool $expected Expected result.
      */
     public function test_field_visibility(int $visibility, bool $isteacher, bool $expected): void {
         global $DB, $PAGE;

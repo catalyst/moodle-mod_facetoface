@@ -60,6 +60,8 @@ final class calendar_event_test extends \advanced_testcase {
      * instance and sessions.
      *
      * @dataProvider calendar_settings_provider
+     * @param int $showoncalendar Show on calendar setting.
+     * @param int $usercalentry Whether user calendar entries are created.
      */
     public function test_calendar_events_on_instance_session_update($showoncalendar, $usercalentry): void {
         global $DB;

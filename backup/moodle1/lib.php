@@ -41,7 +41,7 @@ class moodle1_mod_facetoface_handler extends moodle1_mod_handler {
     /**
      * Declare the paths in moodle.xml we are able to convert
      *
-     * The method returns list of {@link convert_path} instances.
+     * The method returns list of convert_path instances.
      * For each path returned, the corresponding conversion method must be
      * defined.
      *
@@ -49,7 +49,7 @@ class moodle1_mod_facetoface_handler extends moodle1_mod_handler {
      * actually exist in the file. The last element with the module name was
      * appended by the moodle1_converter class.
      *
-     * @return array of {@link convert_path} instances
+     * @return array of convert_path instances
      */
     public function get_paths() {
         return [
@@ -74,6 +74,8 @@ class moodle1_mod_facetoface_handler extends moodle1_mod_handler {
     /**
      * This is executed every time we have one /MOODLE_BACKUP/COURSE/MODULES/MOD/FACETOFACE
      * data available
+     *
+     * @param array $data The parsed facetoface data.
      */
     public function process_facetoface($data) {
         global $CFG;
@@ -124,6 +126,8 @@ class moodle1_mod_facetoface_handler extends moodle1_mod_handler {
     /**
      * This is executed every time we have one /MOODLE_BACKUP/COURSE/MODULES/MOD/FACETOFACE/SESSIONS/SESSION
      * data available
+     *
+     * @param array $data The parsed session data.
      */
     public function process_facetoface_session($data) {
         $this->write_xml('session', $data, ['/session/id']);
@@ -146,6 +150,8 @@ class moodle1_mod_facetoface_handler extends moodle1_mod_handler {
 
     /**
      * Process sessions date
+     *
+     * @param array $data The parsed session date data.
      */
     public function process_facetoface_sessions_date($data) {
         $this->write_xml('sessions_date', $data, ['/date/id']);

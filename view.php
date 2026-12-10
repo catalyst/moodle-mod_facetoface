@@ -211,7 +211,8 @@ function print_session_list($courseid, $facetoface, $location) {
                 $previousarray[] = $sessiondata;
             } else if ($sessionwaitlisted) {
                 $upcomingtbdarray[] = $sessiondata;
-            } else { // Normal scheduled session.
+            } else {
+                // Normal scheduled session.
                 $upcomingarray[] = $sessiondata;
             }
         }

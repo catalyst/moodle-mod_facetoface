@@ -94,7 +94,8 @@ if ($mform->is_cancelled()) {
     redirect($returnurl);
 }
 
-if ($fromform = $mform->get_data()) { // Form submitted.
+// Form submitted.
+if ($fromform = $mform->get_data()) {
     if (empty($fromform->submitbutton)) {
         throw new moodle_exception('error:unknownbuttonclicked', 'facetoface', $returnurl);
     }
@@ -121,7 +122,8 @@ if ($fromform = $mform->get_data()) { // Form submitted.
     }
     $transaction->allow_commit();
     redirect($returnurl);
-} else if ($notice != null) { // Edit mode.
+} else if ($notice != null) {
+    // Edit mode.
     // Set values for the form.
     $toform = new stdClass();
     $toform->name = $notice->name;
