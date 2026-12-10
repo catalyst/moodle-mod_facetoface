@@ -2951,7 +2951,7 @@ function facetoface_take_individual_attendance($submissionid, $grading) {
             $meetscompletioncriteria = $grading >= $record->completionattendance;
             if ($record->datetimeknown && get_config('facetoface', 'sessioncompletiondate') && $meetscompletioncriteria) {
                 $criterias = $completion->get_criteria(4); // 4 = completion_criteria_activity
-                foreach($criterias as $criterion) {
+                foreach ($criterias as $criterion) {
                     if ($criterion->module == 'facetoface' && $criterion->moduleinstance == $cm->id) {
                         // Get existing completion data, modify state, save, and update completion.
                         $data = $completion->get_data($cm, false, $record->userid);

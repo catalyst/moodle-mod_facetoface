@@ -28,7 +28,7 @@ global $USER;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers \mod_facetoface\cancelsignup
  */
-class cancel_signup_test extends \advanced_testcase {
+final class cancel_signup_test extends \advanced_testcase {
     /**
      * This method runs before every test.
      */
@@ -122,7 +122,7 @@ class cancel_signup_test extends \advanced_testcase {
      * 2. Sign a user up for all sessions.
      * 3. Assert future sessions are cancelled while past ones remain.
      */
-    public function test_bulk_cancel_skips_past_sessions() {
+    public function test_bulk_cancel_skips_past_sessions(): void {
         global $CFG;
         require_once("$CFG->dirroot/mod/facetoface/lib.php");
 
@@ -171,7 +171,7 @@ class cancel_signup_test extends \advanced_testcase {
      * 2. Sign a user up for all sessions.
      * 3. Verify that only future sessions are cancelled.
      */
-    public function test_cancel_all_future_sessions() {
+    public function test_cancel_all_future_sessions(): void {
         global $CFG;
         require_once("$CFG->dirroot/mod/facetoface/lib.php");
 
@@ -220,7 +220,7 @@ class cancel_signup_test extends \advanced_testcase {
      * 3. Cancel that session.
      * 4. Verify that the user is no longer signed up.
      */
-    public function test_cancel_single_session() {
+    public function test_cancel_single_session(): void {
         global $CFG;
         require_once("$CFG->dirroot/mod/facetoface/lib.php");
 
