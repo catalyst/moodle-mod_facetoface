@@ -30,6 +30,14 @@
 class mod_facetoface_renderer extends plugin_renderer_base {
     /**
      * Builds session list table given an array of sessions
+     *
+     * @param array $customfields Custom fields to display.
+     * @param array $sessions Sessions to list.
+     * @param bool $viewattendees Whether the user can view attendees.
+     * @param bool $editsessions Whether the user can edit sessions.
+     * @param bool $signuplinks Whether to show signup links.
+     * @param bool $uploadbookings Whether the user can upload bookings.
+     * @return string HTML output.
      */
     public function print_session_list_table(
         $customfields,

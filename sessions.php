@@ -153,7 +153,8 @@ if ($mform->is_cancelled()) {
     redirect($returnurl);
 }
 
-if ($fromform = $mform->get_data()) { // Form submitted.
+// Form submitted.
+if ($fromform = $mform->get_data()) {
     if (empty($fromform->submitbutton)) {
         throw new moodle_exception('error:unknownbuttonclicked', 'facetoface', $returnurl);
     }
@@ -305,7 +306,8 @@ if ($fromform = $mform->get_data()) { // Form submitted.
     $DB->set_field('facetoface_sessions', 'details', $data->details, ['id' => $session->id]);
 
     redirect($returnurl);
-} else if ($session != null) { // Edit mode.
+} else if ($session != null) {
+    // Edit mode.
     // Set values for the form.
     $toform = new stdClass();
     $toform = file_prepare_standard_editor(

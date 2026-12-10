@@ -94,7 +94,8 @@ if ($mform->is_cancelled()) {
 }
 
 $isbulksignup = $facetoface->multiplesignupmethod == MOD_FACETOFACE_SIGNUP_MULTIPLE_PER_ACTIVITY;
-if ($fromform = $mform->get_data()) { // Form submitted.
+// Form submitted.
+if ($fromform = $mform->get_data()) {
     if (empty($fromform->submitbutton)) {
         throw new moodle_exception('error:unknownbuttonclicked', 'facetoface', $returnurl);
     }

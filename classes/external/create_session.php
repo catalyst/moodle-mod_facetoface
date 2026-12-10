@@ -71,14 +71,14 @@ class create_session extends external_api {
      * Create Facetoface session.
      *
      * @param int $facetofaceid
-     * @param int $capacity
-     * @param int $allowoverbook
      * @param string $details
+     * @param int $capacity
+     * @param bool $allowoverbook
      * @param int $datetimeknown
      * @param int $duration
      * @param int $normalcost
      * @param int $discountcost
-     * @param int $allowcancellations
+     * @param bool $allowcancellations
      * @param array $sessiondates
      * @param array $customfields
      * @return array
